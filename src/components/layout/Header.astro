@@ -32,7 +32,8 @@ if (shouldUseLocalLogo) {
 	}
 }
 
-const rss_path = getNavLink("/rss.xml");
+const rss_path = getNavLink("/rss/");
+const rssFeedUrl = new URL(getNavLink("/rss.xml"), Astro.site).toString();
 ---
 
 <header id="main-header" class="site-header group">
@@ -42,72 +43,66 @@ const rss_path = getNavLink("/rss.xml");
 			class="inline-flex items-center grayscale transition-[filter] duration-200 ease-out hover:filter-none sm:relative sm:inline-block"
 			aria-current={currentPath === "/" ? "page" : false}
 		>
-			{
-				logo?.Type === "emoji" ? (
-					<>
-						<span class="me-3 h-10 w-10 sm:absolute sm:start-[-4.5rem] sm:me-0 sm:h-15 sm:w-15">
-							{logoEmoji}
-						</span>
-						<span class="text-xl font-bold sm:text-2xl">{siteInfo.title}</span>
-					</>
-				) : customIconImage ? (
-					<>
-						<Image
-							priority
-							src={customIconImage}
-							widths={[200]}
-							sizes="60px"
-							class="me-3 h-10 w-10 object-contain sm:absolute sm:start-[-4.5rem] sm:me-0 sm:h-15 sm:w-15"
-							alt="Site header image"
-						/>
-						<span class="text-xl font-bold sm:text-2xl">{siteInfo.title}</span>
-					</>
-				) : logoUrl ? (
-					<>
-						<img
-							class="me-3 h-10 w-10 object-contain sm:absolute sm:start-[-4.5rem] sm:me-0 sm:h-15 sm:w-15"
-							loading="eager"
-							fetchpriority="high"
-							width="60"
-							height="60"
-							src={logoUrl}
-							alt="Site header image"
-						/>
-						<span class="text-xl font-bold sm:text-2xl">{siteInfo.title}</span>
-					</>
-				) : (
+			{logo?.Type === "emoji" ? (
+				<>
+					<span class="me-3 h-10 w-10 sm:absolute sm:start-[-4.5rem] sm:me-0 sm:h-15 sm:w-15">
+						{logoEmoji}
+					</span>
 					<span class="text-xl font-bold sm:text-2xl">{siteInfo.title}</span>
-				)
-			}
+				</>
+			) : customIconImage ? (
+				<>
+					<Image
+						priority
+						src={customIconImage}
+						widths={[200]}
+						sizes="60px"
+						class="me-3 h-10 w-10 object-contain sm:absolute sm:start-[-4.5rem] sm:me-0 sm:h-15 sm:w-15"
+						alt="Site header image"
+					/>
+					<span class="text-xl font-bold sm:text-2xl">{siteInfo.title}</span>
+				</>
+			) : logoUrl ? (
+				<>
+					<img
+						class="me-3 h-10 w-10 object-contain sm:absolute sm:start-[-4.5rem] sm:me-0 sm:h-15 sm:w-15"
+						loading="eager"
+						fetchpriority="high"
+						width="60"
+						height="60"
+						src={logoUrl}
+						alt="Site header image"
+					/>
+					<span class="text-xl font-bold sm:text-2xl">{siteInfo.title}</span>
+				</>
+			) : (
+				<span class="text-xl font-bold sm:text-2xl">{siteInfo.title}</span>
+			)}
 		</a>
 		<nav id="navigation-menu" class="nav-menu" aria-label="Main menu">
-			{
-				menuLinks.map((link) => (
-					<a
-						href={link.path}
-						class="nav-link"
-						aria-current={currentPath === normalizeNavPath(link.path) ? "page" : false}
-						data-astro-prefetch
-						data-page-icon-emoji={link.icon?.emoji}
-						data-page-icon-image={link.icon?.image}
-					>
-						{link.title}
-					</a>
-				))
-			}
+			{menuLinks.map((link) => (
+				<a
+					href={link.path}
+					class="nav-link"
+					aria-current={currentPath === normalizeNavPath(link.path) ? "page" : false}
+					data-astro-prefetch
+					data-page-icon-emoji={link.icon?.emoji}
+					data-page-icon-image={link.icon?.image}
+				>
+					{link.title}
+				</a>
+			))}
 		</nav>
 	</div>
 	<div class="flex flex-row print:hidden">
-		<div
-			class="hover:text-accent h-10 w-10 cursor-pointer items-center justify-center rounded-md p-1.5"
-		>
-			<a href={rss_path}
-				><Icon
+		<div class="hover:text-accent h-10 w-10 cursor-pointer items-center justify-center rounded-md p-1.5">
+			<a href={rss_path} aria-label="Subscribe via RSS" data-rss-feed-url={rssFeedUrl}>
+				<Icon
 					name={"rss"}
 					class="hover:text-accent h-7 w-7 transition-colors duration-150 ease-out"
-					aria-label="Open RSS Link"
-				/></a
-			>
+					aria-hidden="true"
+				/>
+			</a>
 		</div>
 		<Search />
 		<ThemeIcon />
@@ -139,6 +134,22 @@ const rss_path = getNavLink("/rss.xml");
 </header>
 
 <script>
+	const rssLink = document.querySelector<HTMLAnchorElement>("[data-rss-feed-url]");
+	rssLink?.addEventListener("click", async (event) => {
+		if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
+			return;
+		event.preventDefault();
+		try {
+			const feedUrl = rssLink.dataset.rssFeedUrl!;
+			await navigator.clipboard.writeText(feedUrl);
+			sessionStorage.setItem("rss-feed-copied", feedUrl);
+		} catch {
+			// Keep the subscription page accessible if clipboard permission is denied.
+		} finally {
+			window.location.assign(rssLink.href);
+		}
+	});
+
 	class MobileNavBtn extends HTMLElement {
 		constructor() {
 			super();

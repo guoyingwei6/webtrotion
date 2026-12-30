@@ -6,6 +6,8 @@ const configContent = fs.readFileSync("./constants-config.json5", "utf8");
 const config = JSON5.parse(configContent);
 const key_value_from_json = { ...config };
 
+const diagramHtmlCache = path.join("./tmp", "blocks-html-cache", "pele-static-v6");
+
 const DEFAULT_MDX_SNIPPET_TRIGGER = "<!-- mdx inject -->";
 
 type GitHubTreeInfo = {
@@ -161,10 +163,11 @@ export const BUILD_FOLDER_PATHS = {
 	footnotesInPage: path.join("./tmp", "blocks-json-cache", "footnotes-in-page"),
 	citationsInPage: path.join("./tmp", "blocks-json-cache", "citations-in-page"),
 	bibFilesCache: path.join("./tmp", "bib-files-cache"),
+	tweetCache: path.join("./tmp", "tweet-cache"),
 	ogImages: path.join("./tmp", "og-images"),
 	rssCache: path.join("./tmp", "rss-cache"),
-	blocksHtmlCache: path.join("./tmp", "blocks-html-cache"),
-	interlinkedContentHtmlCache: path.join("./tmp", "blocks-html-cache", "interlinked-content"),
+	blocksHtmlCache: diagramHtmlCache,
+	interlinkedContentHtmlCache: path.join(diagramHtmlCache, "interlinked-content"),
 	markdownCache: path.join("./tmp", "markdown-cache"),
 	astroAssetsCache: path.join("./tmp", ".astro", "assets"),
 	public: path.join("./public"),

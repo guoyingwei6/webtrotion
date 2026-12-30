@@ -1,3 +1,4 @@
+import { parseDiagramNotionLink } from "./diagrams/content";
 import {
 	BUILD_FOLDER_PATHS,
 	HOME_PAGE_SLUG,
@@ -24,7 +25,8 @@ import fs from "node:fs";
 import { getBlock, getPostByPageId } from "../lib/notion/client";
 import superjson from "superjson";
 import { prepareBibliography } from "./citations";
-import { joinPlainText } from "../utils/richtext-utils";
+import { getAllRichTextLocations, joinPlainText } from "../utils/richtext-utils";
+import { hasRetryableTweetEmbeds } from "./tweet-embed-cache";
 
 const BASE_PATH = import.meta.env.BASE_URL;
 let downloadedImagesinSrc: Record<string, { default: ImageMetadata }> | null = null;
@@ -403,10 +405,14 @@ export const buildURLToHTMLMap = async (urls: URL[]): Promise<{ [key: string]: s
 };
 
 export const getNavLink = (nav: string) => {
-	if (!nav && BASE_PATH) {
-		return path.join(BASE_PATH, "") + "/";
+	const base = (BASE_PATH || "").replace(/\/+$/, "");
+	if (!nav) {
+		return base ? `${base}/` : "/";
 	}
-	return path.join(BASE_PATH, nav);
+	if (base && (nav === base || nav.startsWith(`${base}/`))) {
+		return nav === base ? `${base}/` : nav;
+	}
+	return path.posix.join(BASE_PATH || "/", nav);
 };
 
 export const normalizeNavPath = (inputPath: string, basePath = import.meta.env.BASE_URL) => {
@@ -420,7 +426,7 @@ export const normalizeNavPath = (inputPath: string, basePath = import.meta.env.B
 };
 
 export const getAnchorLinkAndBlock = async (
-	richText: RichText,
+	richText: Pick<RichText, "InternalHref" | "Href" | "Mention">,
 ): Promise<{
 	hreflink: string | null;
 	blocklinked: Block | null;
@@ -833,8 +839,13 @@ export async function loadCachedHtml(postSlug: string, shouldUseCache: boolean):
 	if (!shouldUseCache) return "";
 
 	const cacheFilePath = path.join(BUILD_FOLDER_PATHS["blocksHtmlCache"], `${postSlug}.html`);
+	return readCachedHtmlFile(cacheFilePath);
+}
+
+export async function readCachedHtmlFile(cacheFilePath: string): Promise<string> {
 	try {
-		return await fs.promises.readFile(cacheFilePath, "utf-8");
+		const html = await fs.promises.readFile(cacheFilePath, "utf-8");
+		return hasRetryableTweetEmbeds(html) ? "" : html;
 	} catch (e) {
 		return ""; // Fallback to rendering if cache read fails
 	}
@@ -934,7 +945,20 @@ export function extractPageContent(
 	function processBlock(block: Block): void {
 		// 1. Extract and process footnotes
 		if (options.extractFootnotes && block.Footnotes && block.Footnotes.length > 0) {
-			block.Footnotes.forEach((footnote) => {
+			const markerOrder = new Map<string, number>();
+			for (const { richTexts } of getAllRichTextLocations(block)) {
+				for (const { IsFootnoteMarker, FootnoteRef } of richTexts) {
+					if (IsFootnoteMarker && FootnoteRef && !markerOrder.has(FootnoteRef)) {
+						markerOrder.set(FootnoteRef, markerOrder.size);
+					}
+				}
+			}
+			const orderedFootnotes = [...block.Footnotes].sort(
+				(a, b) =>
+					(markerOrder.get(a.Marker) ?? markerOrder.size) -
+					(markerOrder.get(b.Marker) ?? markerOrder.size),
+			);
+			orderedFootnotes.forEach((footnote) => {
 				// Assign sequential index if not already assigned
 				if (!footnote.Index) {
 					footnote.Index = ++footnoteIndex;
@@ -1091,4 +1115,15 @@ export function extractPageContent(
 		citations,
 		interlinkedContent: allInterlinkedContent,
 	};
+}
+
+export async function resolveDiagramHref(href: string): Promise<string> {
+	const link = parseDiagramNotionLink(href);
+	if (!link) return href;
+	const post = await getPostByPageId(link.pageId);
+	if (!post) return href;
+	if (!link.blockId) return resolvePostHref(post);
+	const block = await getBlock(link.blockId);
+	if (!block) return `${resolvePostHref(post)}#${link.blockId}`;
+	return (await getInterlinkedContentLink("", post.PageId, block))[0] || href;
 }
