@@ -6,8 +6,8 @@ on:
   push:
     branches: [main]
   schedule:
-    # Avoid the start of the hour, when GitHub Actions can delay or drop scheduled jobs.
-    - cron: "17 */8 * * *"
+    # Weekly sync check; use workflow_dispatch or push to deploy immediately.
+    - cron: "17 3 * * 1"
   workflow_dispatch:
 
 permissions:
@@ -123,7 +123,6 @@ jobs:
           echo "🧹 Performing automated cleanup..."
           git rm -r --ignore-unmatch .agents
           git rm --ignore-unmatch .editorconfig
-          git rm --ignore-unmatch README.md
 
           if ! git diff --cached --quiet; then
             echo "Changes detected. Committing and pushing..."
@@ -303,7 +302,7 @@ jobs:
           SITE: ${{ steps.pages.outputs.origin }}
           BASE: ${{ steps.pages.outputs.base_path }}
         run: |
-          echo "NOTION_API_SECRET = $NOTION_API_SECRET"
+          echo "NOTION_API_SECRET = $([ -n "$NOTION_API_SECRET" ] && echo '[set]' || echo '[unset]')"
           echo "GITHUB_PAGES = $GITHUB_PAGES"
           echo "SITE = $SITE"
           echo "BASE = $BASE"
@@ -403,11 +402,3 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
-
-  workflow-keepalive:
-    if: github.event_name == 'schedule'
-    runs-on: ubuntu-latest
-    permissions:
-      actions: write
-    steps:
-      - uses: liskin/gh-workflow-keepalive@v1

@@ -405,10 +405,14 @@ export const buildURLToHTMLMap = async (urls: URL[]): Promise<{ [key: string]: s
 };
 
 export const getNavLink = (nav: string) => {
-	if (!nav && BASE_PATH) {
-		return path.join(BASE_PATH, "") + "/";
+	const base = (BASE_PATH || "").replace(/\/+$/, "");
+	if (!nav) {
+		return base ? `${base}/` : "/";
 	}
-	return path.join(BASE_PATH, nav);
+	if (base && (nav === base || nav.startsWith(`${base}/`))) {
+		return nav === base ? `${base}/` : nav;
+	}
+	return path.posix.join(BASE_PATH || "/", nav);
 };
 
 export const normalizeNavPath = (inputPath: string, basePath = import.meta.env.BASE_URL) => {

@@ -13,7 +13,7 @@
 	// Basic details about your website used for metadata, RSS feeds, and SEO.
 	"site-info": {
 		// Your name or the name of your site's author. Used in RSS feeds, OG images etc and other metadata for attribution.
-		author: "",
+		author: "Yingwei Guo",
 		// Your custom domain name (e.g., "example.com"). Important: Do NOT include "https://" or a trailing slash. Leave this empty if you are deploying to a service like Vercel or Netlify without a custom domain.
 		"custom-domain": "",
 		// The sub-directory your site is deployed in (e.g., "/blog"). Leave empty if your site is at the root of your domain. Must start with a forward slash "/" if used.
@@ -21,7 +21,7 @@
 		// If the Authors property doesn't exist in your Notion database, all settings from now on below in this key are ignored.
 		// Personal URL for the site's author (from "author" field above). Only applies when an author's name matches the site author.
 		// Leave blank to link to author page (if enabled) or show as plain text.
-		"site-author-url": "",
+		"site-author-url": "https://guoyingwei6.github.io",
 		// Avatar/photo URL for the site's author (from "author" field above). Only applies when an author's name matches the site author.
 		// Leave blank for no avatar.
 		"site-author-photo": "",
@@ -117,9 +117,9 @@
 	// Add your social media profile URLs here. They will be displayed in the site's social list component.
 	// The keys (e.g., 'github', 'twitter') are fixed and correspond to specific icons.
 	socials: {
-		email: "mailto:your-email@example.com",
-		github: "",
-		googlescholar: "",
+		email: "mailto:guoyingwei@caas.cn",
+		github: "https://github.com/guoyingwei6",
+		googlescholar: "https://scholar.google.com/citations?user=bEdvoI0AAAAJ&hl=en",
 		semanticscholar: "",
 		dblp: "",
 		substack: "",
@@ -133,13 +133,13 @@
 		kofi: "",
 		"buy-me-a-coffee": "",
 		// This link is for forked repo you'll end up having. Feel free to change it to your needs.
-		"this-github-repo": "https://github.com/nerdymomocat-templates/webtrotion-astro-notion-cms-website-blog",
+		"this-github-repo": "https://github.com/guoyingwei6/webtrotion",
 	},
 
 	// === Analytics Tracking ===
 	tracking: {
 		"google-analytics": {
-			"use-ga": true,
+			"use-ga": false,
 			// Your Google Analytics 4 Measurement ID (e.g., G-XXXXXXXXXX).
 			"public-ga-tracking-id": "",
 		},
@@ -179,10 +179,10 @@
 	comments: {
 		// Giscus is a comments system powered by GitHub Discussions. It's free and open-source. Go here for the process of setting it up: https://giscus.app/
 		giscus: {
-			"data-repo": "nerdymomocat-templates/webtrotion-astro-notion-cms-website-blog",
-			"data-repo-id": "R_kgDOK0FuUA",
-			"data-category": "Announcements",
-			"data-category-id": "DIC_kwDOK0FuUM4CbZ5A",
+			"data-repo": "",
+			"data-repo-id": "",
+			"data-category": "",
+			"data-category-id": "",
 			"data-mapping": "pathname",
 			"data-input-position": "top",
 			"data-reactions-enabled": true,
